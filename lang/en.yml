@@ -1,6 +1,26 @@
 en:
   Clesson\QrCode\Extension\PageQRCodeExtension:
     FIELD_TITLE: 'Enable QR code'
+  Clesson\QrCode\Admin\QRCodeAdmin:
+    MENUTITLE: 'QR codes'
+  Clesson\QrCode\Model\QRCodeRegistry:
+    CODES: 'Tracked QR codes'
+    TITLE: 'QR code tracking'
+  Clesson\QrCode\Model\TrackedQRCode:
+    TITLE: 'Name'
+    TITLE_REQUIRED: 'Enter a name for this QR code.'
+    TARGET_URL: 'Destination URL'
+    TOKEN: 'Unique ID'
+    TRACKING_URL: 'Tracking URL'
+    ENABLED: 'Active'
+    VISITS: 'Visits'
+    URL_INVALID: 'Enter a valid absolute HTTP(S) destination URL.'
+  Clesson\QrCode\Model\QRCodeVisit:
+    SINGULARNAME: 'QR code visit'
+    PLURALNAME: 'QR code visits'
+    PLURALS:
+      one: 'A QR code visit'
+      other: '{count} QR code visits'
   Clesson\QrCode\Page\QrCodePage:
     SINGULARNAME: 'QR code page'
     PLURALNAME: 'QR code pages'

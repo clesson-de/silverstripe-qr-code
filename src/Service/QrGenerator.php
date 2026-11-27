@@ -55,6 +55,7 @@ class QrGenerator
     {
         $input = QrFields::defaults();
         $input[QrFields::URL] = $data;
+        $input[QrFields::SIZE] = (string) $input[QrFields::SIZE];
         return $this->generate((new QrValidator())->validate($input));
     }
 

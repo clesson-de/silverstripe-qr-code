@@ -1,6 +1,26 @@
 de:
   Clesson\QrCode\Extension\PageQRCodeExtension:
     FIELD_TITLE: 'QR-Code aktivieren'
+  Clesson\QrCode\Admin\QRCodeAdmin:
+    MENUTITLE: 'QR-Codes'
+  Clesson\QrCode\Model\QRCodeRegistry:
+    CODES: 'Getrackte QR-Codes'
+    TITLE: 'QR-Code-Tracking'
+  Clesson\QrCode\Model\TrackedQRCode:
+    TITLE: 'Name'
+    TITLE_REQUIRED: 'Gib einen Namen für diesen QR-Code ein.'
+    TARGET_URL: 'Ziel-URL'
+    TOKEN: 'Eindeutige ID'
+    TRACKING_URL: 'Tracking-URL'
+    ENABLED: 'Aktiv'
+    VISITS: 'Besuche'
+    URL_INVALID: 'Gib eine gültige absolute HTTP(S)-Ziel-URL ein.'
+  Clesson\QrCode\Model\QRCodeVisit:
+    SINGULARNAME: 'QR-Code-Besuch'
+    PLURALNAME: 'QR-Code-Besuche'
+    PLURALS:
+      one: 'Ein QR-Code-Besuch'
+      other: '{count} QR-Code-Besuche'
   Clesson\QrCode\Page\QrCodePage:
     SINGULARNAME: 'QR-Code-Seite'
     PLURALNAME: 'QR-Code-Seiten'

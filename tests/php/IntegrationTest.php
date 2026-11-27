@@ -6,14 +6,19 @@ namespace Clesson\QrCode\Tests;
 
 use Clesson\QrCode\Constant\QrFields;
 use Clesson\QrCode\Controller\QrCodeController;
+use Clesson\QrCode\Controller\TrackedQRCodeController;
 use Clesson\QrCode\Element\QrCodeElement;
 use Clesson\QrCode\Extension\PageQRCodeExtension;
 use Clesson\QrCode\Form\QRCodeField;
 use Clesson\QrCode\Helper\QrApp;
+use Clesson\QrCode\Model\QRCodeRegistry;
+use Clesson\QrCode\Model\QRCodeVisit;
+use Clesson\QrCode\Model\TrackedQRCode;
 use Clesson\QrCode\Page\QrCodePage;
 use DNADesign\Elemental\Models\BaseElement;
 use Page;
 use PageController;
+use SilverStripe\Admin\SingleRecordAdmin;
 use SilverStripe\CMS\Model\RedirectorPage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\Session;
@@ -187,6 +192,71 @@ class IntegrationTest extends SapphireTest
         if (class_exists('ErrorPage')) {
             self::assertFalse(PageQRCodeExtension::supportsPage(\ErrorPage::create()));
         }
+    }
+
+    /** The single-record CMS section manages multiple related tracked QR records. */
+    public function testTrackedQRCodeAdminAndUniqueTokens(): void
+    {
+        self::assertTrue(is_subclass_of(\Clesson\QrCode\Admin\QRCodeAdmin::class, SingleRecordAdmin::class));
+        $registry = QRCodeRegistry::create(['Title' => 'QR tracking']);
+        $registry->write();
+        $qrCode = TrackedQRCode::create([
+            'Title' => 'Campaign',
+            'TargetURL' => 'https://example.org/campaign',
+            'RegistryID' => $registry->ID,
+        ]);
+        $trackingURL = $qrCode->getTrackingURL();
+        self::assertMatchesRegularExpression('~/qr/[a-f0-9]{32}$~', $trackingURL);
+        $qrCode->write();
+        self::assertSame(32, strlen($qrCode->Token));
+
+        $duplicateToken = TrackedQRCode::create([
+            'Title' => 'Duplicate token',
+            'TargetURL' => 'https://example.org/other',
+            'RegistryID' => $registry->ID,
+            'Token' => $qrCode->Token,
+        ]);
+        $duplicateToken->write();
+        self::assertNotSame($qrCode->Token, $duplicateToken->Token);
+        self::assertSame(32, strlen($duplicateToken->Token));
+        self::assertNotNull($registry->getCMSFields()->fieldByName('Root.Codes'));
+    }
+
+    /** Public token requests record visitor metadata and redirect only while active. */
+    public function testTrackedQRCodeVisitAndRedirect(): void
+    {
+        $registry = QRCodeRegistry::create(['Title' => 'QR tracking']);
+        $registry->write();
+        $qrCode = TrackedQRCode::create([
+            'Title' => 'Campaign',
+            'TargetURL' => 'https://example.org/campaign',
+            'RegistryID' => $registry->ID,
+            'Enabled' => true,
+        ]);
+        $token = $qrCode->getTrackingURL();
+        $token = substr($token, strrpos($token, '/') + 1);
+        $qrCode->write();
+
+        $request = new HTTPRequest('GET', 'qr/' . $token);
+        $request->setRouteParams(['Token' => $token]);
+        $request->setIP('192.0.2.15');
+        $request->addHeader('User-Agent', 'QR test visitor');
+        $controller = new TrackedQRCodeController();
+        $response = $controller->index($request);
+        self::assertSame(302, $response->getStatusCode());
+        self::assertSame('https://example.org/campaign', $response->getHeader('Location'));
+
+        $visit = QRCodeVisit::get()->filter('QRCodeID', $qrCode->ID)->first();
+        self::assertNotNull($visit);
+        self::assertSame('192.0.2.15', $visit->IPAddress);
+        self::assertSame('QR test visitor', $visit->UserAgent);
+        self::assertNotEmpty($visit->VisitedAt);
+
+        $qrCode->Enabled = false;
+        $qrCode->write();
+        self::assertSame(404, $controller->index($request)->getStatusCode());
+        $qrCode->delete();
+        self::assertSame(404, $controller->index($request)->getStatusCode());
     }
 
     /** The real manifest discovers the guarded element only under the actual base type. */

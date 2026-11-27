@@ -3,4 +3,5 @@ Name: qr-code-routes
 ---
 SilverStripe\Control\Director:
   rules:
+    'qr/$Token': Clesson\QrCode\Controller\TrackedQRCodeController
     'qr-code//$Action': Clesson\QrCode\Controller\QrCodeController

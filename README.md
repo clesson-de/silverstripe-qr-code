@@ -1,13 +1,13 @@
 # Silverstripe QR Code
 
-A small, public React application for generating QR codes from URLs and downloading
-the result as SVG or PNG. One Composer package provides a **page type** and an
-**optional Elemental element**. The page type works without Elemental.
+A QR code module with a public React generator, an optional Elemental element,
+page QR codes, and trackable QR destinations managed in the CMS.
 
 Visitors can choose image size, foreground/background colors, a PNG/JPEG logo and
 error correction. Generation happens on this website's PHP backend using
-`endroid/qr-code:^6`. URLs, logos and generated images are not permanently stored.
-The destination URL is never fetched by the generator.
+`endroid/qr-code:^6`. Public generator URLs, logos and generated images are not
+permanently stored. Destinations entered for tracked QR codes and their visit
+logs are stored as described below. Destination URLs are never fetched.
 
 ## Installation
 
@@ -60,6 +60,30 @@ and saved, the CMS shows a PNG preview. The image is generated on demand, not
 stored. Visitors can retrieve the same PNG from `/page-url/qr-code`; the action
 is available only while enabled and follows the page's normal view permissions.
 Error and redirector pages are excluded.
+
+### Tracked QR destinations
+
+The **QR codes** CMS section is a single-record administration page with a
+related list of tracked QR codes. Add a name and an absolute HTTP(S) destination
+URL, then enable the record to display its QR preview. Each record gets an
+immutable, cryptographically random 32-character ID. Its QR code encodes the
+site's absolute `/qr/<id>` URL, not the destination URL directly. Visiting that
+tracking URL records the visit and responds with a temporary redirect to the
+configured destination. Deleted, disabled, or unknown IDs return 404.
+
+Each visit log stores its timestamp, client IP address, and User-Agent. These
+are visitor data; disclose the tracking and retention policy to site visitors
+and restrict CMS access appropriately. Logs for a deleted tracked QR code are
+removed immediately; all other logs older than 90 days are removed by the
+module's cleanup task. Schedule it to run daily, for example:
+
+```bash
+vendor/bin/sake tasks:CleanupQRCodeVisitsTask
+```
+
+The tracked destination URL is validated as HTTP(S) and is never fetched by the
+module. A QR code that points to a tracked URL stops working if its record is
+disabled or deleted.
 
 The page uses the site's normal outer `Page.ss` template. Its module layout is
 `templates/Clesson/QrCode/Page/Layout/QrCodePage.ss`; override it in your theme if
@@ -237,11 +261,13 @@ QR_BASE_URL=http://127.0.0.1:8876 QR_TEST_ELEMENTAL=1 npm run test:browser
   token-free mount markup.
 - Do not log request bodies or uploaded images in proxies/APM. Module failure
   logs contain only a generic message and exception class, not submitted URLs.
-- Sessions, transient request processing, browser Blob URLs and standard access
-  logs may still exist. “No storage” means no permanent application records,
-  source logos or generated image files.
+- The public generator does not save generated results or uploaded logos.
+  Tracked QR destinations are stored in the CMS; each tracked visit stores its
+  timestamp, client IP address and User-Agent for up to 90 days, according to
+  the scheduled cleanup task. Sessions, transient request processing, browser
+  Blob URLs and standard access logs may also exist.
 
-No accounts, saved history, remote logo fetching, URL shortening, arbitrary
+No visitor accounts, remote logo fetching, URL shortening, arbitrary
 text/vCard/Wi-Fi payloads, CAPTCHA or application-level rate limiter are included.
 
 ## License
