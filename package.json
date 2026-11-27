@@ -1,0 +1,38 @@
+{
+  "name": "silverstripe-qr-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:js": "rollup -c",
+    "build:css": "sass client/frontend/src/scss/main.scss client/frontend/dist/bundle.css --no-source-map --style=compressed",
+    "build": "npm run typecheck && npm run build:js && npm run build:css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "watch:js": "rollup -c --watch",
+    "watch:css": "sass --watch client/frontend/src/scss/main.scss client/frontend/dist/bundle.css --no-source-map",
+    "watch": "npm run watch:js & npm run watch:css"
+  },
+  "dependencies": {
+    "react": "^18.3",
+    "react-dom": "^18.3"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28",
+    "@rollup/plugin-node-resolve": "^16",
+    "@rollup/plugin-replace": "^6",
+    "@rollup/plugin-terser": "^0.4",
+    "@rollup/plugin-typescript": "^12",
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14",
+    "@playwright/test": "^1.51",
+    "@types/react": "^18.3",
+    "@types/react-dom": "^18.3",
+    "jsdom": "^25",
+    "rollup": "^4",
+    "sass": "^1.77",
+    "tslib": "^2",
+    "typescript": "^5",
+    "vitest": "^2.1"
+  }
+}

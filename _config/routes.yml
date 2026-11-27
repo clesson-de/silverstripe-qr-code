@@ -1,0 +1,6 @@
+---
+Name: qr-code-routes
+---
+SilverStripe\Control\Director:
+  rules:
+    'qr-code//$Action': Clesson\QrCode\Controller\QrCodeController
