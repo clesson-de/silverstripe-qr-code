@@ -55,6 +55,12 @@ The preview and download refer to that exact generated result. Changing an input
 disables the download until another code is created. Multiple instances on one
 page work independently. JavaScript is required.
 
+Regular pages also receive an **Enable QR code** checkbox. After it is enabled
+and saved, the CMS shows a PNG preview. The image is generated on demand, not
+stored. Visitors can retrieve the same PNG from `/page-url/qr-code`; the action
+is available only while enabled and follows the page's normal view permissions.
+Error and redirector pages are excluded.
+
 The page uses the site's normal outer `Page.ss` template. Its module layout is
 `templates/Clesson/QrCode/Page/Layout/QrCodePage.ss`; override it in your theme if
 needed. The element respects the inherited `ShowTitle` setting.
@@ -160,6 +166,29 @@ vendor/bin/silverstripe-codeguard check
 ```
 
 Project-specific rules and the release gate are configured in `.codeguard.yml`.
+
+### Reusable QRCodeField
+
+`Clesson\QrCode\Form\QRCodeField` can add the same opt-in PNG preview to another
+CMS form. Pass it the checkbox's persisted field name, its label, and the data
+string to encode; the QR code is generated only when that checkbox is enabled:
+
+```php
+use Clesson\QrCode\Form\QRCodeField;
+
+$fields->addFieldToTab(
+    'Root.Main',
+    QRCodeField::create(
+        'ShowQRCode',
+        'Show QR code',
+        $this->owner->AbsoluteLink(),
+        (bool) $this->owner->ShowQRCode,
+    ),
+);
+```
+
+The target URL is validated and never fetched by the module. Use an absolute
+HTTP(S) URL of at most 2,048 UTF-8 bytes.
 
 ### Tests
 

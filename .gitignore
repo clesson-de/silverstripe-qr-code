@@ -4,3 +4,4 @@
 /vendor/
 /public/
 /composer.lock
+/.phpunit.cache/

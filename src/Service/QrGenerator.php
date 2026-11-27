@@ -50,6 +50,14 @@ class QrGenerator
         }
     }
 
+    /** Generates a default PNG for trusted application data such as a page URL. */
+    public function generatePng(string $data): ResultInterface
+    {
+        $input = QrFields::defaults();
+        $input[QrFields::URL] = $data;
+        return $this->generate((new QrValidator())->validate($input));
+    }
+
     /** Creates the final geometry using the real encoded module count. */
     private function qrCode(QrRequest $settings): QrCode
     {

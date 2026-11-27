@@ -1,4 +1,6 @@
 de:
+  Clesson\QrCode\Extension\PageQRCodeExtension:
+    FIELD_TITLE: 'QR-Code aktivieren'
   Clesson\QrCode\Page\QrCodePage:
     SINGULARNAME: 'QR-Code-Seite'
     PLURALNAME: 'QR-Code-Seiten'

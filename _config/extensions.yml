@@ -1,0 +1,6 @@
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - Clesson\QrCode\Extension\PageQRCodeExtension
+SilverStripe\CMS\Controllers\ContentController:
+  extensions:
+    - Clesson\QrCode\Extension\PageQRCodeControllerExtension

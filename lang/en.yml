@@ -1,4 +1,6 @@
 en:
+  Clesson\QrCode\Extension\PageQRCodeExtension:
+    FIELD_TITLE: 'Enable QR code'
   Clesson\QrCode\Page\QrCodePage:
     SINGULARNAME: 'QR code page'
     PLURALNAME: 'QR code pages'

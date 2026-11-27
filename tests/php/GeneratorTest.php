@@ -83,6 +83,14 @@ class GeneratorTest extends SapphireTest
         self::assertSame('#767676', $settings->foreground);
     }
 
+    /** Page QR codes use the regular validated PNG defaults. */
+    public function testGeneratePngForApplicationData(): void
+    {
+        $png = (new QrGenerator())->generatePng('https://example.org/page');
+        self::assertSame('image/png', $png->getMimeType());
+        self::assertSame([512, 512], array_slice(getimagesizefromstring($png->getString()), 0, 2));
+    }
+
     /** Check exact outer dimensions and actual module-aware whitespace at odd sizes. */
     #[DataProvider('sizes')]
     public function testDimensionsAndQuietZone(string $size): void

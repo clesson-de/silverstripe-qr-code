@@ -7,14 +7,19 @@ namespace Clesson\QrCode\Tests;
 use Clesson\QrCode\Constant\QrFields;
 use Clesson\QrCode\Controller\QrCodeController;
 use Clesson\QrCode\Element\QrCodeElement;
+use Clesson\QrCode\Extension\PageQRCodeExtension;
+use Clesson\QrCode\Form\QRCodeField;
 use Clesson\QrCode\Helper\QrApp;
 use Clesson\QrCode\Page\QrCodePage;
 use DNADesign\Elemental\Models\BaseElement;
 use Page;
+use PageController;
+use SilverStripe\CMS\Model\RedirectorPage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\Session;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Forms\LiteralField;
 use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
 use SilverStripe\i18n\i18n;
@@ -134,6 +139,54 @@ class IntegrationTest extends SapphireTest
         self::assertSame($base->canDelete(), $page->canDelete());
         i18n::set_locale('de_DE');
         self::assertStringContainsString('QR-Code', $page->i18n_classDescription());
+    }
+
+    /** The reusable field persists its checkbox and only renders enabled PNGs. */
+    public function testQRCodeFieldPreviewIsOptIn(): void
+    {
+        $disabled = QRCodeField::create('QRCodeEnabled', 'Enable QR code', 'https://example.org/page', false);
+        self::assertCount(1, $disabled->getChildren());
+
+        $enabled = QRCodeField::create('QRCodeEnabled', 'Enable QR code', 'https://example.org/page', true);
+        self::assertCount(2, $enabled->getChildren());
+        $preview = $enabled->getChildren()->byName('QRCodeEnabled_Preview');
+        self::assertInstanceOf(LiteralField::class, $preview);
+        self::assertStringContainsString('data:image/png;base64,', $preview->getContent());
+    }
+
+    /** Normal pages expose a direct PNG action only while their checkbox is active. */
+    public function testPageQRCodeAction(): void
+    {
+        $page = Page::create();
+        $page->URLSegment = 'qr-code-action-test';
+        $page->QRCodeEnabled = true;
+        $page->write();
+        $page->publishSingle();
+
+        $controller = new PageController($page);
+        $request = new HTTPRequest('GET', $page->Link('qr-code'));
+        $response = $controller->qrCode($request);
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('image/png', $response->getHeader('Content-Type'));
+        self::assertStringStartsWith("\x89PNG\r\n\x1a\n", $response->getBody());
+        self::assertStringContainsString('no-store', $response->getHeader('Cache-Control'));
+
+        $page->QRCodeEnabled = false;
+        $disabledResponse = $controller->qrCode($request);
+        self::assertSame(404, $disabledResponse->getStatusCode());
+    }
+
+    /** Error/redirect pages are excluded from the reusable page extension. */
+    public function testExcludedPageTypes(): void
+    {
+        self::assertFalse(PageQRCodeExtension::supportsPage(RedirectorPage::create()));
+        $page = Page::create();
+        self::assertTrue(PageQRCodeExtension::supportsPage($page));
+        self::assertNotNull($page->getCMSFields()->dataFieldByName('QRCodeEnabled'));
+        self::assertNull(RedirectorPage::create()->getCMSFields()->dataFieldByName('QRCodeEnabled'));
+        if (class_exists('ErrorPage')) {
+            self::assertFalse(PageQRCodeExtension::supportsPage(\ErrorPage::create()));
+        }
     }
 
     /** The real manifest discovers the guarded element only under the actual base type. */
