@@ -20,7 +20,7 @@ final class QRCodeAdmin extends SingleRecordAdmin
 
     private static string $menu_title = 'QR codes';
 
-    private static string $menu_icon_class = 'font-icon-qrcode';
+    private static string $menu_icon = 'clesson-de/silverstripe-qr-code:client/images/qr-menu.png';
 
     private static int $menu_priority = 2;
 

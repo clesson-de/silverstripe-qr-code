@@ -89,11 +89,7 @@ final class TrackedQRCode extends DataObject
             $result->addFieldError('Title', _t(__CLASS__ . '.TITLE_REQUIRED', 'Enter a name for this QR code.'));
         }
         try {
-            $input = \Clesson\QrCode\Constant\QrFields::defaults();
-            $targetURL = trim((string) $this->TargetURL);
-            $input[\Clesson\QrCode\Constant\QrFields::URL] = $targetURL;
-            (new QrValidator())->validate($input);
-            $this->TargetURL = $targetURL;
+            $this->TargetURL = (new QrValidator())->validateUrl((string) $this->TargetURL);
         } catch (QrInputException) {
             $result->addFieldError(
                 'TargetURL',

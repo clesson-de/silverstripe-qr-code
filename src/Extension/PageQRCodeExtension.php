@@ -41,6 +41,8 @@ final class PageQRCodeExtension extends Extension
     /** Adds the checkbox and generates a preview only after it has been enabled. */
     public function updateCMSFields(FieldList $fields): void
     {
+        $fields->removeByName(['QRCodeEnabled_QRCodeField', 'QRCodeEnabled']);
+
         if (!self::supportsPage($this->owner)) {
             return;
         }

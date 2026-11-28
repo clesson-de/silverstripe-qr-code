@@ -34,7 +34,7 @@
         }
     },
     "extra": {
-        "expose": ["client/frontend/dist"]
+        "expose": ["client/frontend/dist", "client/images"]
     },
     "config": {
         "allow-plugins": {

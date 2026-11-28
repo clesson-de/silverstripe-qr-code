@@ -18,13 +18,17 @@ use Clesson\QrCode\Page\QrCodePage;
 use DNADesign\Elemental\Models\BaseElement;
 use Page;
 use PageController;
+use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Admin\SingleRecordAdmin;
 use SilverStripe\CMS\Model\RedirectorPage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\Session;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\LiteralField;
+use SilverStripe\ORM\DB;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
 use SilverStripe\i18n\i18n;
@@ -187,10 +191,15 @@ class IntegrationTest extends SapphireTest
         self::assertFalse(PageQRCodeExtension::supportsPage(RedirectorPage::create()));
         $page = Page::create();
         self::assertTrue(PageQRCodeExtension::supportsPage($page));
-        self::assertNotNull($page->getCMSFields()->dataFieldByName('QRCodeEnabled'));
+        $fields = $page->getCMSFields();
+        self::assertInstanceOf(CheckboxField::class, $fields->getDataFields()['QRCodeEnabled']);
+        self::assertInstanceOf(QRCodeField::class, $fields->fieldByName('Root.Main.QRCodeEnabled_QRCodeField'));
+        $page->extend('updateCMSFields', $fields);
+        self::assertInstanceOf(CheckboxField::class, $fields->getDataFields()['QRCodeEnabled']);
         self::assertNull(RedirectorPage::create()->getCMSFields()->dataFieldByName('QRCodeEnabled'));
         if (class_exists('ErrorPage')) {
             self::assertFalse(PageQRCodeExtension::supportsPage(\ErrorPage::create()));
+            self::assertNull(\ErrorPage::create()->getCMSFields()->dataFieldByName('QRCodeEnabled'));
         }
     }
 
@@ -198,6 +207,7 @@ class IntegrationTest extends SapphireTest
     public function testTrackedQRCodeAdminAndUniqueTokens(): void
     {
         self::assertTrue(is_subclass_of(\Clesson\QrCode\Admin\QRCodeAdmin::class, SingleRecordAdmin::class));
+        self::assertStringContainsString('qr-menu.png', LeftAndMain::menu_icon_for_class(\Clesson\QrCode\Admin\QRCodeAdmin::class));
         $registry = QRCodeRegistry::create(['Title' => 'QR tracking']);
         $registry->write();
         $qrCode = TrackedQRCode::create([
@@ -222,6 +232,24 @@ class IntegrationTest extends SapphireTest
         self::assertNotNull($registry->getCMSFields()->fieldByName('Root.Codes'));
     }
 
+    /** Destination validation must not depend on unrelated generator defaults. */
+    public function testTrackedQRCodeTargetValidation(): void
+    {
+        $qrCode = TrackedQRCode::create([
+            'Title' => 'Campaign',
+            'TargetURL' => '  https://www.google.de  ',
+        ]);
+        self::assertTrue($qrCode->validate()->isValid());
+        self::assertSame('https://www.google.de', $qrCode->TargetURL);
+
+        foreach (['/relative', 'javascript:alert(1)', 'https://example.org/a b', ''] as $invalid) {
+            $qrCode->TargetURL = $invalid;
+            $result = $qrCode->validate();
+            self::assertFalse($result->isValid(), $invalid);
+            self::assertContains('TargetURL', array_column($result->getMessages(), 'fieldName'));
+        }
+    }
+
     /** Public token requests record visitor metadata and redirect only while active. */
     public function testTrackedQRCodeVisitAndRedirect(): void
     {
@@ -229,7 +257,7 @@ class IntegrationTest extends SapphireTest
         $registry->write();
         $qrCode = TrackedQRCode::create([
             'Title' => 'Campaign',
-            'TargetURL' => 'https://example.org/campaign',
+            'TargetURL' => 'https://www.google.de',
             'RegistryID' => $registry->ID,
             'Enabled' => true,
         ]);
@@ -244,13 +272,19 @@ class IntegrationTest extends SapphireTest
         $controller = new TrackedQRCodeController();
         $response = $controller->index($request);
         self::assertSame(302, $response->getStatusCode());
-        self::assertSame('https://example.org/campaign', $response->getHeader('Location'));
+        self::assertSame('https://www.google.de', $response->getHeader('Location'));
 
         $visit = QRCodeVisit::get()->filter('QRCodeID', $qrCode->ID)->first();
         self::assertNotNull($visit);
         self::assertSame('192.0.2.15', $visit->IPAddress);
         self::assertSame('QR test visitor', $visit->UserAgent);
         self::assertNotEmpty($visit->VisitedAt);
+
+        $table = DataObject::getSchema()->tableName(TrackedQRCode::class);
+        DB::prepared_query("UPDATE \"$table\" SET \"TargetURL\" = ? WHERE \"ID\" = ?", ['javascript:alert(1)', $qrCode->ID]);
+        self::assertSame(404, $controller->index($request)->getStatusCode());
+        self::assertSame(1, QRCodeVisit::get()->filter('QRCodeID', $qrCode->ID)->count());
+        DB::prepared_query("UPDATE \"$table\" SET \"TargetURL\" = ? WHERE \"ID\" = ?", ['https://www.google.de', $qrCode->ID]);
 
         $qrCode->Enabled = false;
         $qrCode->write();

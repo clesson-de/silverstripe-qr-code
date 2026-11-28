@@ -24,7 +24,7 @@ final class QrValidator
         $background = $this->color($input, QrFields::BACKGROUND);
         $this->contrast($foreground, $background);
         return new QrRequest(
-            $this->url($input),
+            $this->validateUrl($this->text($input, QrFields::URL)),
             $this->choice($input, QrFields::FORMAT, QrFormat::options()),
             $this->size($input),
             $foreground,
@@ -67,9 +67,9 @@ final class QrValidator
     }
 
     /** Validates the URL without fetching or rewriting its payload. */
-    private function url(array $input): string
+    public function validateUrl(string $url): string
     {
-        $url = trim($this->text($input, QrFields::URL));
+        $url = trim($url);
         if (strlen($url) > QrFields::MAX_URL_BYTES || preg_match('/[\x00-\x20\x7f]/', $url)
             || preg_match('//u', $url) !== 1 || !$this->validUrl($url)) {
             throw new QrInputException(QrFields::URL, 'URL');

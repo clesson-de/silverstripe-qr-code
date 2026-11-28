@@ -79,9 +79,7 @@ final class TrackedQRCodeController extends Controller
     private function isValidTarget(string $url): bool
     {
         try {
-            $input = \Clesson\QrCode\Constant\QrFields::defaults();
-            $input[\Clesson\QrCode\Constant\QrFields::URL] = $url;
-            (new QrValidator())->validate($input);
+            (new QrValidator())->validateUrl($url);
             return true;
         } catch (QrInputException) {
             return false;
