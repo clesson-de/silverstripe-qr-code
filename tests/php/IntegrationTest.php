@@ -208,6 +208,9 @@ class IntegrationTest extends SapphireTest
     {
         self::assertTrue(is_subclass_of(\Clesson\QrCode\Admin\QRCodeAdmin::class, SingleRecordAdmin::class));
         self::assertStringContainsString('qr-menu.png', LeftAndMain::menu_icon_for_class(\Clesson\QrCode\Admin\QRCodeAdmin::class));
+        self::assertSame('Clesson_QrCode_Model_QRCodeRegistry', DataObject::getSchema()->tableName(QRCodeRegistry::class));
+        self::assertSame('Clesson_QrCode_Model_TrackedQRCode', DataObject::getSchema()->tableName(TrackedQRCode::class));
+        self::assertSame('Clesson_QrCode_Model_QRCodeVisit', DataObject::getSchema()->tableName(QRCodeVisit::class));
         $registry = QRCodeRegistry::create(['Title' => 'QR tracking']);
         $registry->write();
         $qrCode = TrackedQRCode::create([

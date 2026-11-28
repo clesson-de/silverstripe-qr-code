@@ -19,6 +19,8 @@ use SilverStripe\ORM\DataObject;
  */
 final class QRCodeVisit extends DataObject
 {
+    private static string $table_name = 'Clesson_QrCode_Model_QRCodeVisit';
+
     private static array $db = [
         'VisitedAt' => 'DBDatetime',
         'IPAddress' => 'Varchar(45)',

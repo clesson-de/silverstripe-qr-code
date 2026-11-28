@@ -18,6 +18,8 @@ use SilverStripe\ORM\DataObject;
  */
 final class QRCodeRegistry extends DataObject
 {
+    private static string $table_name = 'Clesson_QrCode_Model_QRCodeRegistry';
+
     private static array $db = [
         'Title' => 'Varchar(255)',
     ];

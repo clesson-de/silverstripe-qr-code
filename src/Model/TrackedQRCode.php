@@ -33,6 +33,8 @@ use RuntimeException;
  */
 final class TrackedQRCode extends DataObject
 {
+    private static string $table_name = 'Clesson_QrCode_Model_TrackedQRCode';
+
     private static array $db = [
         'Title' => 'Varchar(255)',
         'TargetURL' => 'Varchar(2048)',
