@@ -5,3 +5,7 @@
 /public/
 /composer.lock
 /.phpunit.cache/
+
+# Operating-system metadata
+Thumbs.db
+desktop.ini
