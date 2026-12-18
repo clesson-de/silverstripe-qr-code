@@ -1,8 +1,29 @@
 {
     "name": "clesson-de/silverstripe-qr-code",
-    "description": "A public React QR code generator with SVG/PNG downloads, a page type and optional Elemental integration.",
+    "description": "QR code generator for Silverstripe CMS: a public React generator with SVG/PNG downloads, page QR codes, trackable links and an Elemental block.",
     "type": "silverstripe-vendormodule",
+    "keywords": [
+        "silverstripe",
+        "cms",
+        "qr-code",
+        "qr-generator",
+        "react",
+        "elemental",
+        "tracking"
+    ],
+    "homepage": "https://github.com/clesson-de/silverstripe-qr-code",
     "license": "BSD-3-Clause",
+    "authors": [
+        {
+            "name": "Kai Feldmaier",
+            "email": "kai.feldmaier@clesson.de",
+            "homepage": "https://clesson.de"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/clesson-de/silverstripe-qr-code/issues",
+        "source": "https://github.com/clesson-de/silverstripe-qr-code"
+    },
     "require": {
         "php": "^8.3",
         "ext-gd": "*",
@@ -34,7 +55,10 @@
         }
     },
     "extra": {
-        "expose": ["client/frontend/dist", "client/images"]
+        "expose": [
+            "client/frontend/dist",
+            "client/images"
+        ]
     },
     "config": {
         "allow-plugins": {
