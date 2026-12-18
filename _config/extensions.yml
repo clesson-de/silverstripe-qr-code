@@ -1,3 +1,6 @@
+---
+Name: qr-code-extensions
+---
 SilverStripe\CMS\Model\SiteTree:
   extensions:
     - Clesson\QrCode\Extension\PageQRCodeExtension

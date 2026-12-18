@@ -294,6 +294,7 @@ class IntegrationTest extends SapphireTest
         self::assertSame(404, $controller->index($request)->getStatusCode());
         $qrCode->delete();
         self::assertSame(404, $controller->index($request)->getStatusCode());
+        self::assertSame(0, QRCodeVisit::get()->filter('IPAddress', '192.0.2.15')->count());
     }
 
     /** The real manifest discovers the guarded element only under the actual base type. */

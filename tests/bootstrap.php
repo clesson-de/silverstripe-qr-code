@@ -18,4 +18,8 @@ spl_autoload_register(static function (string $class): void {
         require_once $path;
     }
 });
+
+// Standalone runs get Page and PageController from tests/stubs/project, which
+// require-dev installs as a module, so the class manifest knows them as well.
+
 require dirname($autoload) . '/silverstripe/framework/tests/bootstrap.php';

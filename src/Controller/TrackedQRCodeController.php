@@ -7,8 +7,8 @@ namespace Clesson\QrCode\Controller;
 use Clesson\QrCode\Exception\QrInputException;
 use Clesson\QrCode\Model\QRCodeVisit;
 use Clesson\QrCode\Model\TrackedQRCode;
-use Clesson\QrCode\Service\QrGenerator;
 use Clesson\QrCode\Service\QrValidator;
+use Psr\Log\LoggerInterface;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
@@ -45,7 +45,7 @@ final class TrackedQRCodeController extends Controller
             'Token' => $token,
             'Enabled' => 1,
         ])->first();
-        if (!$qrCode || !$this->isValidTarget($qrCode->TargetURL)) {
+        if (!$qrCode || !$this->isValidTarget((string) $qrCode->TargetURL)) {
             return new HTTPResponse('', 404);
         }
 
@@ -67,7 +67,7 @@ final class TrackedQRCodeController extends Controller
             $response->addHeader('X-Content-Type-Options', 'nosniff');
             return $response;
         } catch (Throwable $exception) {
-            Injector::inst()->get(\Psr\Log\LoggerInterface::class)->error(
+            Injector::inst()->get(LoggerInterface::class)->error(
                 'Tracked QR visit could not be recorded.',
                 ['exceptionType' => $exception::class],
             );

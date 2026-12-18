@@ -78,7 +78,7 @@ removed immediately; all other logs older than 90 days are removed by the
 module's cleanup task. Schedule it to run daily, for example:
 
 ```bash
-vendor/bin/sake tasks:CleanupQRCodeVisitsTask
+vendor/bin/sake tasks:Clesson-QrCode-Task-CleanupQRCodeVisitsTask
 ```
 
 The tracked destination URL is validated as HTTP(S) and is never fetched by the
@@ -126,7 +126,8 @@ assets and renders an independent mount without embedding a session token.
 The frontend fetches its translated labels and anonymous-session token separately.
 Concurrent instances share one bootstrap request to establish the same anonymous
 session; their form state, pending generation requests and results remain independent.
-English and German translations are included; Silverstripe selects the locale.
+English, German, French, Italian, Dutch and Spanish translations are included;
+Silverstripe selects the locale.
 
 The public endpoints are:
 
@@ -221,16 +222,14 @@ npm test
 npm run build
 ```
 
-PHP tests run in a consuming Silverstripe project with a configured test database.
-Install `phpunit/phpunit:^11` and the test-only
-`khanamiryan/qrcode-detector-decoder:^2` in that project's development dependencies:
+PHP tests run standalone with an in-memory SQLite database. Run them in a separate
+copy of the module; `tests/stubs/project` provides `Page` and `PageController`:
 
 ```bash
-vendor/bin/phpunit -c vendor/clesson-de/silverstripe-qr-code/phpunit.xml.dist
+composer install
+vendor/bin/phpunit
 ```
 
-Use an isolated test installation rather than a workspace containing several
-independent modules with duplicate test `Page` classes or nested vendor folders.
 The integration suite builds SapphireTest's temporary database. Run it once
 without Elemental and once with Elemental, flushing manifests between installations.
 The suite verifies actual dimensions, quiet-zone pixels, QR decoding, uploads,

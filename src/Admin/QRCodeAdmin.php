@@ -22,6 +22,9 @@ final class QRCodeAdmin extends SingleRecordAdmin
 
     private static string $menu_icon = 'clesson-de/silverstripe-qr-code:client/images/qr-menu.png';
 
+    /** Used only when the image of $menu_icon is not available. */
+    private static string $menu_icon_class = 'font-icon-link';
+
     private static int $menu_priority = 2;
 
     private static string $model_class = QRCodeRegistry::class;

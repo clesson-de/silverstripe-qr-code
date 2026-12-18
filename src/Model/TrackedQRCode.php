@@ -17,6 +17,7 @@ use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\Forms\UrlField;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\Security\Member;
 use RuntimeException;
 
 /**
@@ -34,6 +35,8 @@ use RuntimeException;
 final class TrackedQRCode extends DataObject
 {
     private static string $table_name = 'Clesson_QrCode_Model_TrackedQRCode';
+
+    private static string $default_sort = 'ID ASC';
 
     private static array $db = [
         'Title' => 'Varchar(255)',
@@ -80,7 +83,10 @@ final class TrackedQRCode extends DataObject
     protected function onBeforeDelete(): void
     {
         parent::onBeforeDelete();
-        $this->Visits()->removeAll();
+        // removeAll() of a has_many list only clears the relation and would keep the visitor data.
+        foreach ($this->Visits() as $visit) {
+            $visit->delete();
+        }
     }
 
     /** Validates the destination with the same strict HTTP(S) URL policy as QR generation. */
@@ -159,5 +165,71 @@ final class TrackedQRCode extends DataObject
             }
         }
         throw new RuntimeException('Unable to allocate a unique QR tracking token.');
+    }
+
+    /**
+     * Returns the translated labels of all fields and relations.
+     *
+     * @param bool $includerelations
+     * @return array<string, string>
+     */
+    public function fieldLabels($includerelations = true): array
+    {
+        $labels = parent::fieldLabels($includerelations);
+        $labels['Title'] = _t(__CLASS__ . '.TITLE', 'Name');
+        $labels['TargetURL'] = _t(__CLASS__ . '.TARGET_URL', 'Destination URL');
+        $labels['Token'] = _t(__CLASS__ . '.TOKEN', 'Unique ID');
+        $labels['Enabled'] = _t(__CLASS__ . '.ENABLED', 'Active');
+        $labels['Registry'] = _t(__CLASS__ . '.REGISTRY', 'QR code administration');
+        $labels['Visits'] = _t(__CLASS__ . '.VISITS', 'Visits');
+        $labels['ID'] = _t('Clesson\QrCode\Common.ID', 'ID');
+        $labels['Created'] = _t('Clesson\QrCode\Common.CREATED', 'Created');
+        $labels['LastEdited'] = _t('Clesson\QrCode\Common.LAST_EDITED', 'Last edited');
+        return $labels;
+    }
+
+    /**
+     * Only administrators may view tracked QR codes by default; extensions can change this.
+     *
+     * @param Member|null $member
+     * @return bool
+     */
+    public function canView($member = null): bool
+    {
+        return parent::canView($member);
+    }
+
+    /**
+     * Only administrators may edit tracked QR codes by default; extensions can change this.
+     *
+     * @param Member|null $member
+     * @return bool
+     */
+    public function canEdit($member = null): bool
+    {
+        return parent::canEdit($member);
+    }
+
+    /**
+     * Only administrators may create tracked QR codes by default; extensions can change this.
+     *
+     * @param Member|null $member
+     * @param array $context
+     * @return bool
+     */
+    public function canCreate($member = null, $context = []): bool
+    {
+        return parent::canCreate($member, $context);
+    }
+
+    /**
+     * Only administrators may delete tracked QR codes by default; extensions can change this.
+     *
+     * @param Member|null $member
+     * @return bool
+     */
+    public function canDelete($member = null): bool
+    {
+        return parent::canDelete($member);
     }
 }

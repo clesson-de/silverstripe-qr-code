@@ -32,15 +32,25 @@
         "ext-intl": "*",
         "silverstripe/framework": "^6",
         "silverstripe/cms": "^6",
+        "silverstripe/admin": "^3",
         "endroid/qr-code": "^6",
         "bacon/bacon-qr-code": "^3",
-        "psr/log": "^3"
+        "psr/log": "^3",
+        "symfony/console": "^7"
     },
     "require-dev": {
         "phpunit/phpunit": "^11",
+        "silverstripe/sqlite3": "^4",
         "khanamiryan/qrcode-detector-decoder": "^2",
-        "clesson-de/silverstripe-codeguard": "^0.0.3"
+        "clesson-de/silverstripe-codeguard": "^0.0.3",
+        "clesson-de/silverstripe-qr-code-test-project": "^1"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "tests/stubs/project"
+        }
+    ],
     "suggest": {
         "dnadesign/silverstripe-elemental": "Install ^6 to use the optional QR code element."
     },
