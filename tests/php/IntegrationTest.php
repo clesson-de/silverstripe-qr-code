@@ -158,7 +158,7 @@ class IntegrationTest extends SapphireTest
 
         $enabled = QRCodeField::create('QRCodeEnabled', 'Enable QR code', 'https://example.org/page', true);
         self::assertCount(2, $enabled->getChildren());
-        $preview = $enabled->getChildren()->byName('QRCodeEnabled_Preview');
+        $preview = $enabled->getChildren()->fieldByName('QRCodeEnabled_Preview');
         self::assertInstanceOf(LiteralField::class, $preview);
         self::assertStringContainsString('data:image/png;base64,', $preview->getContent());
     }
